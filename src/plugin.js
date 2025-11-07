@@ -125,7 +125,8 @@ class HlsQualitySelector extends Plugin {
       }).length) {
         const levelItem = this.getQualityMenuItem.call(this, {
           label: pixels + 'p',
-          value: pixels
+          value: pixels,
+          selected: this._currentQuality == pixels
         });
 
         levelItems.push(levelItem);
@@ -148,7 +149,7 @@ class HlsQualitySelector extends Plugin {
     levelItems.push(this.getQualityMenuItem.call(this, {
       label: this.player.localize('Auto'),
       value: 'auto',
-      selected: true
+      selected: !this._currentQuality || this._currentQuality == 'auto'
     }));
 
     if (this._qualityButton) {
@@ -180,6 +181,14 @@ class HlsQualitySelector extends Plugin {
       const pixels = width > height ? height : width;
 
       qualityList[i].enabled = (pixels === quality || quality === 'auto');
+    }
+
+    if (this._qualityButton && this._qualityButton.items) {
+      for (let i = 0; i < this._qualityButton.items.length; ++i) {
+        const it = this._qualityButton.items[i];
+        const val = it.item && it.item.value;
+          it.selected(val === quality || (quality === 'auto' && val === 'auto'));
+      }
     }
     this._qualityButton.unpressButton();
   }
